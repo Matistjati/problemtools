@@ -98,6 +98,10 @@ The features:
 4. **Thread-safe diagnostics** (`diagnostics.py`). `_Counts` now holds a `threading.Lock` so
    error/warning counters are safe under the new concurrency.
 
+5. **Recursive verification** (`find_problems` in `verifyproblem.py`). A `problemdir` argument without
+   a `problem.yaml` expands to every problem package beneath it (hidden directories and symlinks are
+   skipped). With more than one problem, a per-problem error/warning summary is printed at the end.
+
 ## Conventions
 
 - Python 3.11+; `from __future__ import annotations` is used throughout. Type hints expected

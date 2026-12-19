@@ -15,13 +15,14 @@ This repository is a fork Kattis' `problemtools`. It improves support for larger
 * **Live rich table:** Submission results are shown in a live-updating terminal table, with submissions as rows and test case groups as columns (arguably an improvement over Thore Husfeldt's `analyzetestgroups.sh`. Does not support EXPECTED_GRADE though). Can also show per-group score via `--score`, which is useful for problems where you get non-binary scoring per gorup.
 * **Result caching:** Adds a `--cache` flag that caches results of running a particular submission on a test case cross-runs.
 * **Precision column:** For problems with `float_tolerance`, the subtask table adds a `Precision` column showing the largest error over all test cases.
+* **Recursive verification:** `verifyproblem .` verifies all problems under the current directory.
 
 
 ## Programs Provided
 
 The problem tools provide the following three programs:
 
- - `verifyproblem`: run a complete check on a problem
+ - `verifyproblem`: run a complete check on a problem, or on all problems in a directory
  - `problem2pdf`: convert a problem statement to pdf
  - `problem2html`: convert a problem statement to html
 

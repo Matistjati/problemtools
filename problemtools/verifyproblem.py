@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import functools
 import logging
+import os
 import random
 import re
 import shutil
@@ -330,14 +331,46 @@ def argparser() -> argparse.ArgumentParser:
     add_version_arg(parser)
     argparser_basic_arguments(parser)
 
-    parser.add_argument('problemdir', nargs='+')
+    parser.add_argument(
+        'problemdir',
+        nargs='+',
+        help='problem package to verify. If this is not a problem package itself (it has no problem.yaml), every problem package found recursively beneath it is verified',
+    )
     return parser
+
+
+def find_problems(directory: Path) -> list[Path]:
+    """Expand a directory given on the command line to the problem packages it refers to.
+
+    A problem package (a directory with a problem.yaml) refers to just itself. Any other
+    directory refers to all problem packages beneath it, skipping hidden directories and not
+    following symlinks. If there are none, the directory itself is returned, so that trying to
+    load it gives the user an error.
+    """
+    root = directory.resolve()
+    problems = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        if 'problem.yaml' in filenames:
+            problems.append(Path(dirpath))
+            dirnames.clear()  # Problem packages don't nest
+        else:
+            dirnames[:] = sorted(name for name in dirnames if not name.startswith('.'))
+    return problems or [root]
+
+
+def _print_summary(results: list[tuple[Path, CheckResult]], num_problems: int) -> None:
+    print(f'\nSummary ({len(results)} of {pluralize(num_problems, "problem")} tested):')
+    names = [os.path.relpath(probdir) for probdir, _ in results]
+    width = max(map(len, names), default=0)
+    for name, (_, result) in zip(names, results, strict=True):
+        print(f'  {name:<{width}}  {pluralize(result.errors, "error")}, {pluralize(result.warnings, "warning")}')
 
 
 def main() -> None:
     args = argparser().parse_args()
 
-    total_errors = 0
+    results: list[tuple[Path, CheckResult]] = []
+    problemdirs = [probdir for directory in args.problemdir for probdir in find_problems(Path(directory))]
     context = Context(
         data_filter=args.data_filter,
         submission_filter=args.submission_filter,
@@ -348,10 +381,10 @@ def main() -> None:
         use_cache=args.cache,
     )
     try:
-        for problemdir in args.problemdir:
-            probdir = Path(problemdir).resolve()
+        for i, probdir in enumerate(problemdirs, start=1):
             shortname = probdir.name
-            print(f'Loading problem {shortname}')
+            progress = f' ({i}/{len(problemdirs)})' if len(problemdirs) > 1 else ''
+            print(f'Loading problem {shortname}{progress}')
             diag = LoggingDiagnostics.create(
                 shortname,
                 log_level=getattr(logging, args.log_level.upper()),
@@ -368,12 +401,14 @@ def main() -> None:
                     result = verifier.check(context)
 
             print(f'{shortname} tested: {pluralize(result.errors, "error")}, {pluralize(result.warnings, "warning")}')
-            total_errors += result.errors
+            results.append((probdir, result))
 
     except KeyboardInterrupt:
         print('\naborting...')
     finally:
-        if total_errors > 0:
+        if len(problemdirs) > 1:
+            _print_summary(results, len(problemdirs))
+        if any(result.errors > 0 for _, result in results):
             sys.exit(1)
 
 
