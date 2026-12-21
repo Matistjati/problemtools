@@ -48,7 +48,6 @@ def convert(problem_root: Path, options: argparse.Namespace, statement_file: Pat
         'statement_html': statement_html,
         'language': options.language,
         'title': html.escape(problem_name) if problem_name else 'Missing problem name',
-        'problemid': html.escape(problem_root.name),
     }
 
     statement_html = template % substitution_params
@@ -71,7 +70,9 @@ def convert(problem_root: Path, options: argparse.Namespace, statement_file: Pat
         output_file.write(statement_html)
 
     if options.css:
-        shutil.copyfile(os.path.join(templatepath, 'problem.css'), 'problem.css')
+        # Shared with LaTeX statements, where plasTeX copies them
+        for filename in ('problem.css', 'problem.js'):
+            shutil.copyfile(os.path.join(templatepath, '../html/Themes/default', filename), filename)
 
     return True
 

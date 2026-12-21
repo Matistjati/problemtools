@@ -82,7 +82,7 @@ def get_parser() -> argparse.ArgumentParser:
         '--headers',
         dest='headers',
         action='store_false',
-        help="don't generate problem headers (title, problem id, time limit)",
+        help="don't generate problem headers (title, time limit)",
         default=True,
     )
     parser.add_argument(

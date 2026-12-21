@@ -1,31 +1,35 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="%(language)s">
 <head>
 <meta http-equiv="content-type" charset="UTF-8">
 <title>%(title)s</title>
 
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/merriweather@4.5.14/400.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/merriweather@4.5.14/400-italic.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/merriweather@4.5.14/700.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/merriweather@4.5.14/700-italic.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu@4.5.11/400.css" />
 <link rel="stylesheet" href="problem.css" />
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-  tex2jax: { 
-    inlineMath: [['\\(','\\)']],
-    displayMath: [['\\[','\\]']],
-	},
-  MMLorHTML: {
-    prefer: {Firefox: "HTML"}
-    }
-});
+<script type="text/javascript" src="problem.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    autoload: { color: [], colorv2: ['color'] },
+    packages: { '[+]': ['noerrors'] }
+  },
+  loader: { load: ['[tex]/noerrors'] }
+};
 </script>
-<script type="text/javascript"
-        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
-</script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js" defer="defer"></script>
 
 </head>
 <body>
 
 <div class="problemheader">
    <h1>%(title)s</h1>
-   <h3>Problem ID: %(problemid)s</h3>
 </div>
 <div class="problembody">
     %(statement_html)s

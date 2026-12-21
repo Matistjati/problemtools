@@ -1,38 +1,324 @@
+/*
+ * Makes standalone statements look like the problem page on Kattis. Used for
+ * both LaTeX and Markdown statements. Kattis ignores this file and applies its
+ * own CSS to the HTML body, so avoid styling anything here that Kattis does not:
+ * that would hide how the statement ends up looking there.
+ */
+
+:root {
+    color-scheme: light dark;
+
+    --background-gradient-start: light-dark(#f1f2fc, #111115);
+    --background-gradient-end: light-dark(#f7f7f7, #151515);
+    --containers-background: light-dark(#fff, #333);
+    --containers-background-contrast: light-dark(#f3f3f9, #434347);
+    --code-background: light-dark(#f0f0f0, #616161);
+    --blockquote-background: light-dark(#f7f8f9, #474849);
+    --blockquote-color: light-dark(#898992, #c9c9d2);
+    --divider-color-1: light-dark(#d9d9d9, #777);
+    --text-color: light-dark(#000, #eee);
+    --link-color: light-dark(#355591, #87abee);
+    --sample-heading-color: light-dark(#2a353a, #bac7cd);
+    --icon-color: light-dark(#a0a0a1, #a0a0a1);
+    --icon-hover-color: light-dark(#606061, #d0d0d1);
+    --problem-statement-figure-filter: none;
+    --problem-statement-no-invert-filter: none;
+    --sun-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Cpath d='M8 1v1.500M8 13.500V15M1 8h1.500M13.500 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1'/%3E%3C/svg%3E");
+    /* Moon */
+    --theme-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 1.500a6.500 6.500 0 1 0 8.500 8.500A6 6 0 0 1 6 1.500z'/%3E%3C/svg%3E");
+}
+
+/*
+ * The theme follows the system setting, unless problem.js has set theme_light or
+ * theme_dark on the root element. Only for screens, so that we always print in light.
+ */
+@media screen {
+    :root.theme_light {
+        color-scheme: light;
+    }
+
+    :root.theme_dark {
+        color-scheme: dark;
+    }
+}
+
+/* Keep these two blocks of dark mode styles in sync */
+@media screen and (prefers-color-scheme: dark) {
+    :root:not(.theme_light) {
+        --problem-statement-figure-filter: invert(90%) hue-rotate(180deg);
+        --problem-statement-no-invert-filter: brightness(90%);
+        --theme-icon: var(--sun-icon);
+    }
+}
+
+@media screen {
+    :root.theme_dark {
+        --problem-statement-figure-filter: invert(90%) hue-rotate(180deg);
+        --problem-statement-no-invert-filter: brightness(90%);
+        --theme-icon: var(--sun-icon);
+    }
+}
+
+/* Page */
+* {
+    box-sizing: border-box;
+}
+
 html {
-    background-color: #f3f4f8;
+    min-height: 100%;
+    background-image: linear-gradient(143deg, var(--background-gradient-start) 22%, var(--background-gradient-end) 75%);
 }
 
 body {
+    /* On Kattis, the text is 646px wide, inside 27px of padding */
     max-width: 700px;
-    margin: 2em auto;
+    margin: 30px auto;
     padding: 27px;
-    box-sizing: border-box;
-    background-color: #ffffff;
+    display: flow-root;
+    position: relative;
+    background-color: var(--containers-background);
     border-radius: 5px;
     box-shadow: 0 1px 20px 0 rgba(0, 0, 0, 0.08);
-    display: flow-root;
+    font-family: "Ubuntu", sans-serif;
+    font-size: 16px;
+    color: var(--text-color);
 }
 
+@media screen and (max-width: 760px) {
+    body {
+        margin: 0;
+        border-radius: 0;
+    }
+}
+
+@media print {
+    :root {
+        color-scheme: light;
+    }
+
+    html {
+        background: none;
+    }
+
+    body {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    .copy-to-clipboard,
+    .theme-toggle {
+        display: none !important;
+    }
+}
+
+/* General elements */
+h1 {
+    font-size: 32px;
+    margin: 0;
+}
+
+h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+h3, h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+a {
+    text-decoration: none;
+    color: var(--link-color);
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+img {
+    object-fit: cover;
+}
+
+ul {
+    margin: 0;
+}
+
+li {
+    line-height: 23px;
+}
+
+hr {
+    border-color: var(--divider-color-1);
+    border-style: solid;
+    border-width: 1px 0 0 0;
+    margin: 22px 0;
+    width: 100%;
+}
+
+code {
+    font-family: monospace;
+    font-variant-ligatures: none;
+    background: var(--code-background);
+    padding: 0 2px;
+    border-radius: 5px;
+}
+
+blockquote {
+    background: var(--blockquote-background);
+    font-style: italic;
+    font-size: 16px;
+    padding: 20px 30px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    overflow-x: auto;
+}
+
+/* Title, with the time limit (if known) below it */
 .problemheader {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--divider-color-1);
     text-align: center;
 }
 
 .problemheader h1 {
-    margin-top: 10px;
+    margin: 10px 0;
+    font-family: "Merriweather", serif;
+    font-weight: 500;
+    line-height: normal;
 }
 
+.problemheader h3 {
+    font-family: "Ubuntu", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+/* Light/dark mode button, added by problem.js */
+.theme-toggle {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    background-color: var(--icon-color);
+    -webkit-mask: var(--theme-icon) center / contain no-repeat;
+    mask: var(--theme-icon) center / contain no-repeat;
+}
+
+.theme-toggle:hover {
+    background-color: var(--icon-hover-color);
+}
+
+/* Statement text */
 .problembody {
-    font-family: 'Times New Roman', Georgia, serif;
-    font-size: 1.1em;
+    margin-top: 15px;
+    font-family: "Merriweather", serif;
+    line-height: 24px;
     text-align: justify;
 }
 
-.problembody h2, .problembody h3, .problembody table.sample th {
-    font-family: Arial, Helvetica, sans-serif;
+.problembody h2 {
+    padding: 0;
+    margin-bottom: 10px;
+    font-family: "Merriweather", serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.53;
 }
 
-div.minipage { 
-  display: inline-block;
+.problembody ul {
+    padding-left: 40px;
+}
+
+.problembody ol {
+    padding-left: 20px;
+}
+
+.enumerate li {
+    list-style-type: decimal;
+    margin-left: 20px;
+}
+
+.enumerate li:first-child {
+    margin-top: 5px;
+}
+
+.enumerate li:last-child {
+    margin-bottom: 10px;
+}
+
+.problembody dt {
+    float: left;
+    clear: left;
+    margin: 0;
+    padding: 7px 7px 0 0;
+}
+
+.problembody dd {
+    display: inline;
+    float: none;
+    margin: 0 0 0 40px;
+    padding: 5px 0;
+}
+
+.problembody .scshape {
+    font-variant: small-caps;
+    font-size: 1.1em;
+}
+
+.problembody tt {
+    font-family: monospace;
+    font-variant-ligatures: none;
+    background: var(--code-background);
+    padding: 0 2px;
+    border-radius: 5px;
+}
+
+.problembody pre {
+    overflow-x: auto;
+    padding: 14px 13px;
+    background-color: var(--containers-background-contrast);
+    border: solid 1px var(--divider-color-1);
+    border-radius: 5px;
+    font-family: Courier, monospace;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0;
+}
+
+/* Tables. Markdown tables have no class, and are not styled on Kattis. */
+.tabular {
+    margin-bottom: 20px;
+}
+
+.tabular th {
+    padding: 10px;
+}
+
+.tabular td {
+    padding: 10px;
+    border-color: #B6B6BB !important;
+}
+
+.tabular td p {
+    margin: 0;
+}
+
+/* Images */
+.problembody img {
+    max-width: 100%;
+}
+
+.minipage {
+    display: inline-block;
+    width: auto !important;
 }
 
 div.illustration {
@@ -40,70 +326,116 @@ div.illustration {
     padding-left: 20px;
 }
 
-img.illustration {
+div.illustration .illustration {
     width: 100%;
+    border-radius: 4px;
 }
 
-div.figure {
-  display: block;
-  float: none;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.illustration div.description {
-    font-size: 8pt;
+div.description {
+    margin-top: 5px;
+    color: var(--blockquote-color);
+    font-family: "Merriweather", serif;
+    font-size: 12px;
+    font-style: italic;
     text-align: right;
 }
 
-.problembody p {
-  text-align: justify;
+.description::after {
+    content: '';
+    display: table;
+    clear: both;
 }
 
-td {
-  vertical-align:top;
+div.figure {
+    display: block;
+    float: none;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 20px;
+    font-family: "Merriweather", serif;
+    font-size: 14px;
+    line-height: 24px;
 }
 
-table, table td {
-   border: 0;
+div.figure img {
+    filter: var(--problem-statement-figure-filter);
 }
 
-table.tabular p {
-    margin: 0;
-    text-align: inherit;
+div.figure.theme-no-invert img {
+    filter: var(--problem-statement-no-invert-filter);
 }
 
+div.figure .caption {
+    margin-top: 15px;
+}
+
+/* Samples */
 table.sample {
     width: 100%;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    table-layout: fixed;
+}
+
+table.sample td,
+table.sample th {
+    position: relative;
+    width: 50%;
+    padding: 4px;
+    vertical-align: baseline;
 }
 
 table.sample th {
-    text-align: left;
-    width: 50%;    
+    color: var(--sample-heading-color);
+    font-family: "Merriweather", serif;
+    font-size: 18px;
+    font-weight: 600;
 }
 
-table.sample td {
-    border: 1px solid black;
+table.sample td pre {
+    position: relative;
+    max-width: 410px;
+    overflow: auto;
 }
 
-div.sampleinteractionread {
-    border: 1px solid black;
+.copy-to-clipboard {
+    display: block;
+    position: absolute;
+    right: 18px;
+    top: 26px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    background-color: var(--icon-color);
+    /* Two overlapping squares */
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Crect x='5' y='1' width='10' height='10' rx='1.5'/%3E%3Cpath d='M11 11v2.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 1 13.500v-7A1.5 1.5 0 0 1 2.500 5H5'/%3E%3C/svg%3E");
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.copy-to-clipboard:hover {
+    background-color: var(--icon-hover-color);
+}
+
+.copy-to-clipboard.copied {
+    background-color: #39a137;
+    /* Checkmark */
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 8.500l4 4 8-9'/%3E%3C/svg%3E");
+}
+
+div.sampleinteractionread,
+div.sampleinteractionwrite {
     width: 60%;
-    float: left;
-    margin: 3px 0px 3px 0px;
-}
-
-.sampleinteractionread pre {
-    margin: 1px 5px 1px 5px;
+    margin: 3px 0;
 }
 
 div.sampleinteractionwrite {
-    border: 1px solid black;
-    width: 60%;
-    float: right;
-    margin: 3px 0px 3px 0px;
+    margin-left: auto;
 }
 
-.sampleinteractionwrite pre {
-    margin: 1px 5px 1px 5px;
+div.sampleinteractionread pre,
+div.sampleinteractionwrite pre {
+    margin: 1px 5px;
 }

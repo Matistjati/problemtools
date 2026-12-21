@@ -1,7 +1,6 @@
 name: problemheader
 <div class="problemheader" tal:condition="not:self/ownerDocument/userdata/noheaders">
    <h1 tal:content="self/attributes/title"></h1>
-   <h3>Problem ID: <span tal:replace="self/attributes/id"></span></h3>
    <h3 tal:condition="self/attributes/timelim">Time Limit: <span tal:replace="self/attributes/timelim"></span> seconds</h3>
 </div>
 

@@ -42,7 +42,7 @@ def test_html_render_different(diag: Diagnostics) -> None:
             full_html = temp_file.read()
             assert re.search('<html>', full_html)
             assert re.search('A Different Problem', full_html)
-            assert re.search('Problem ID: different', full_html)
+            assert 'Problem ID' not in full_html
             assert re.search('Write a program that computes', full_html)
             assert re.search('71293781758123 72784', full_html)  # part of sample
 
@@ -58,6 +58,6 @@ def test_html_render_guess(diag: Diagnostics) -> None:
             full_html = temp_file.read()
             assert re.search('<html>', full_html)
             assert re.search('Guess the Number', full_html)
-            assert re.search('Problem ID: guess', full_html)
+            assert 'Problem ID' not in full_html
             assert re.search('After each guess,', full_html)  # Short snippet from statement
             assert re.search('995', full_html)  # part of sample
