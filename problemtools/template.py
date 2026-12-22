@@ -29,8 +29,7 @@ class Template:
     Usage:
         with Template(problem_root, texfile) as templ:
             texfile_path = templ.get_file_name()
-            os.chdir(os.path.dirname(texfile_path))
-            subprocess.call(['pdflatex', texfile_path])
+            subprocess.call(['pdflatex', texfile_path], cwd=texfile_path.parent)
             # Copy the resulting pdf elsewhere before closing the context
     """
 

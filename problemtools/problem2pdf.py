@@ -1,6 +1,5 @@
 #! /usr/bin/env python3
 import argparse
-import os
 import re
 import shutil
 import string
@@ -97,9 +96,6 @@ def latex2pdf(options: argparse.Namespace, statement_file: Path) -> bool:
     with template.Template(problem_root, statement_file, options.language) as templ:
         texfile = templ.get_file_name()
 
-        origcwd = os.getcwd()
-
-        os.chdir(texfile.parent)
         params = ['lualatex', '--interaction=nonstopmode']
         output = subprocess.DEVNULL if options.quiet else None
         if options.nopdf:
@@ -107,11 +103,11 @@ def latex2pdf(options: argparse.Namespace, statement_file: Path) -> bool:
 
         params.append(str(texfile.name))
 
-        status = subprocess.call(params, stdout=output)
+        # Don't use os.chdir: that affects all threads, and verifyproblem may be compiling submissions
+        # in the background. Those compilers can crash when the template's directory is deleted.
+        status = subprocess.call(params, stdout=output, cwd=texfile.parent)
         if status == 0:
-            status = subprocess.call(params, stdout=output)
-
-        os.chdir(origcwd)
+            status = subprocess.call(params, stdout=output, cwd=texfile.parent)
 
         if status == 0 and not options.nopdf:
             shutil.move(texfile.with_suffix('.pdf'), destfile)

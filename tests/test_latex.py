@@ -1,6 +1,9 @@
+import os
 import re
 import tempfile
 from pathlib import Path
+
+import pytest
 
 from problemtools import problem2html, problem2pdf
 from problemtools.diagnostics import Diagnostics
@@ -29,6 +32,16 @@ def test_pdf_render_problem2pdf() -> None:
             assert False, 'PDF conversion failed'
         with open(temp_filename, 'rb') as temp_file:
             assert temp_file.read(5) == b'%PDF-', 'Output header does not look like a PDF.'
+
+
+def test_pdf_render_does_not_change_cwd(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The working directory is shared by all threads, and verifyproblem compiles programs in
+    # the background while rendering. Compilers crash if their working directory is deleted.
+    def chdir(path: str | Path) -> None:
+        raise AssertionError(f'Working directory changed to {path}')
+
+    monkeypatch.setattr(os, 'chdir', chdir)
+    test_pdf_render_verifyproblem()
 
 
 def test_html_render_different(diag: Diagnostics) -> None:

@@ -6,7 +6,6 @@ import dataclasses
 import logging
 import os
 import subprocess
-import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -90,14 +89,8 @@ class SourceCode(Program):
     def _do_compile(self, work_dir: Path) -> CompileResult:
         """Set up the compile work-space (writing source and includes into work_dir) and
         compile the source code."""
-        name = self.name
-
         # Set up work-space
-        build_dir = work_dir / name
-        if build_dir.exists():
-            build_dir = Path(tempfile.mkdtemp(prefix=f'{name}-', dir=work_dir))
-        else:
-            build_dir.mkdir(parents=True)
+        build_dir = rutil.create_build_dir(work_dir, self.name)
 
         try:
             self._all_files().materialize(build_dir)
