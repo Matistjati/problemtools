@@ -1,8 +1,9 @@
+import os
 import subprocess
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import Barrier
+from threading import Barrier, Timer
 
 import pytest
 
@@ -59,3 +60,17 @@ def test_concurrent_compiles_with_same_name(
     for result, output in zip(results, outputs, strict=True):
         assert result.executable is not None, result.errmsg
         assert subprocess.check_output(result.executable.get_runcmd(), text=True).strip() == output
+
+
+def test_build_script_temporarily_busy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """If another thread forks while we write the build script, the child briefly keeps it open for writing."""
+    materialize = ProgramFiles.materialize
+
+    def materialize_and_keep_open(self: ProgramFiles, dest: Path) -> None:
+        materialize(self, dest)
+        fd = os.open(dest / 'build', os.O_WRONLY)
+        Timer(0.1, os.close, [fd]).start()
+
+    monkeypatch.setattr(ProgramFiles, 'materialize', materialize_and_keep_open)
+    result = _build_run('ok').compile(tmp_path)
+    assert result.executable is not None, result.errmsg

@@ -6,6 +6,7 @@ import dataclasses
 import logging
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -89,8 +90,8 @@ class SourceCode(Program):
     def _do_compile(self, work_dir: Path) -> CompileResult:
         """Set up the compile work-space (writing source and includes into work_dir) and
         compile the source code."""
-        # Set up work-space
-        build_dir = rutil.create_build_dir(work_dir, self.name)
+        # Programs can share a name (e.g., accepted/a.py and wrong_answer/a.py) and be compiled concurrently
+        build_dir = Path(tempfile.mkdtemp(prefix=f'{self.name}-', dir=work_dir))
 
         try:
             self._all_files().materialize(build_dir)

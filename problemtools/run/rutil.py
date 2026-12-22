@@ -2,23 +2,7 @@
 
 import os
 import stat
-import tempfile
 from pathlib import Path
-
-
-def create_build_dir(work_dir: Path, name: str) -> Path:
-    """Create a new directory in work_dir to build a program in.
-
-    It is called name if possible. If that is taken, e.g. by another submission
-    with the same file name, a unique suffix is added. Safe to call concurrently.
-    """
-    build_dir = work_dir / name
-    try:
-        # Don't check for existence first: another thread may create it in between
-        build_dir.mkdir(parents=True)
-    except FileExistsError:
-        build_dir = Path(tempfile.mkdtemp(prefix=f'{name}-', dir=work_dir))
-    return build_dir
 
 
 def check_build_dir(build_dir: Path) -> str | None:

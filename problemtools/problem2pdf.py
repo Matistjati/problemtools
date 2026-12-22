@@ -103,8 +103,7 @@ def latex2pdf(options: argparse.Namespace, statement_file: Path) -> bool:
 
         params.append(str(texfile.name))
 
-        # Don't use os.chdir: that affects all threads, and verifyproblem may be compiling submissions
-        # in the background. Those compilers can crash when the template's directory is deleted.
+        # Don't use os.chdir here: it affects all threads, and verifyproblem renders statements in parallel
         status = subprocess.call(params, stdout=output, cwd=texfile.parent)
         if status == 0:
             status = subprocess.call(params, stdout=output, cwd=texfile.parent)

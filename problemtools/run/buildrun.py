@@ -2,8 +2,11 @@
 Implementation of programs provided by a directory with build/run scripts.
 """
 
+import errno
 import os
 import subprocess
+import tempfile
+import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -13,6 +16,23 @@ from .program import CompileResult, Program
 
 if TYPE_CHECKING:
     from ..model import ProgramFiles
+
+
+def _run_build_script(build_dir: Path) -> None:
+    """Run ./build in build_dir. Raises CalledProcessError if it fails.
+
+    Executing a file fails while anyone has it open for writing. We have closed it, but
+    if another thread forked while we were writing it, that child process has it open
+    until it calls exec. That takes a few milliseconds at most, so just try again.
+    """
+    for delay in (0.01, 0.05, 0.25, 1, None):
+        try:
+            subprocess.check_output(['./build'], stderr=subprocess.STDOUT, cwd=build_dir)
+            return
+        except OSError as e:
+            if e.errno != errno.ETXTBSY or delay is None:
+                raise
+            time.sleep(delay)
 
 
 class BuildRun(Program):
@@ -33,7 +53,8 @@ class BuildRun(Program):
     def _do_compile(self, work_dir: Path) -> CompileResult:
         """Set up the compile work-space (writing the build script and friends into
         work_dir) and run the build script."""
-        build_dir = rutil.create_build_dir(work_dir, self.name)
+        # Programs can share a name (e.g., accepted/a.py and wrong_answer/a.py) and be compiled concurrently
+        build_dir = Path(tempfile.mkdtemp(prefix=f'{self.name}-', dir=work_dir))
 
         try:
             self.files.materialize(build_dir)
@@ -47,7 +68,7 @@ class BuildRun(Program):
             return CompileResult(errmsg='build script is not executable')
 
         try:
-            subprocess.check_output(['./build'], stderr=subprocess.STDOUT, cwd=build_dir)
+            _run_build_script(build_dir)
         except subprocess.CalledProcessError as err:
             return CompileResult(errmsg=err.output.decode('utf8', 'replace'))
 
